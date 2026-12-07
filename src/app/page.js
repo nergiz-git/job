@@ -5,7 +5,12 @@ export default function HomePage() {
   return (
     <main>
       <Home />
-      <Vacancies/>
+    
     </main>
   );
 }
+
+
+// export default function Home() {
+//   throw new Error("Test 500 error");
+// }

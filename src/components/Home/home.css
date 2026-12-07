@@ -757,7 +757,7 @@
     font-weight: 700;
     margin-bottom: 16px;
     letter-spacing: 1px;
-    display: block;
+    display:block;
 }
 
 
@@ -768,12 +768,12 @@
     font-weight: 700;
 }
 
-.step p {
+.step p{
     font-size: 14px;
     color: #5B6070;
     margin: 0;
     line-height: 1.7;
-    max-width: 310px;
+    max-width:310px;
 }
 
 .app-section {
@@ -784,61 +784,62 @@
 
 .app-banner {
     background: #E8174F;
-    min-height: 365px;
+      min-height: 365px;
     border-radius: 35px;
-    padding: 40px 60px;
-    display: flex;
+    padding: 40px 50px;
+    margin-bottom: 30px;
+    display:flex;
     justify-content: space-between;
     align-items: center;
-
+    
 }
 
-.app-info {
+.app-info{
     color: #ffffff;
-
+    
 }
 
 
-.app-info h2 {
+.app-info h2{
     font-size: 31px;
     font-weight: 800;
     line-height: 33px;
     margin: 0 0 16px;
 }
 
-.app-info p {
+.app-info p{
     font-size: 14px;
     margin: 0 0 17px;
 }
 
-.app-buttons {
-    display: flex;
+.app-buttons{
+    display:flex;
     align-items: center;
-    gap: 10px;
+    gap:10px;
 }
 
-.app-store,
-.google-play {
-    background: #14161F;
-    border-radius: 13px;
-    border: none;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    padding: 10px 17px;
+.app-store, 
+.google-play{
+background: #14161F;
+border-radius: 13px;
+border:none;
+display:flex;
+align-items:center;
+gap:10px;
+cursor:pointer;
+padding: 10px 17px;
 }
 
 
-.app-buttons span {
+.app-buttons span{
     display: flex;
     flex-direction: column;
     font-size: 12px;
     font-weight: 700;
 }
 
-.app-buttons small {
-    font-size: 9px;
+.app-buttons small{
+    font-size:9px;
     font-weight: 400;
 }
 

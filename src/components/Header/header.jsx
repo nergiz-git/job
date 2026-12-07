@@ -3,6 +3,8 @@ import "./header.css";
 import { Smartphone } from "lucide-react";
 import Image from "next/image";
 
+
+
 export default function Header() {
     return (
         <header className="header">
@@ -25,8 +27,12 @@ export default function Header() {
                 </nav>
 
                 <div className="header-actions">
-                    <Link href="/login">Daxil ol</Link>
-                    <Link href="/register" className="register">Qeydiyyat</Link>
+                    <Link href="/auth" className="login-btn">
+                        Daxil ol
+                    </Link>
+                    <Link href="/register" className="register-btn">
+                        Qeydiyyat
+                    </Link>
                     {/* <button>Tətbiqi yüklə</button> */}
                     <button>
                         <Smartphone size={16} />Tətbiqi yüklə

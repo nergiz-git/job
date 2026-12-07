@@ -473,11 +473,35 @@ export default function Auth({ initialPage = "login" }) {
 
                         </div>
 
-                        <div className="register-step-box">
+                        {/* <div className="register-step-box">
                             <strong>Addım 2 / 2</strong>
                             <p><Check size={15} /> Hesab növü</p>
                             <p className="current-step">2. Şəxsi məlumatlar</p>
                             <p>3. Telefon təsdiqi</p>
+                        </div> */}
+
+
+                        <div className="register-step-box">
+
+                            <strong className="steps-title">Addım 2 / 2</strong>
+
+                            <div className="register-step-item">
+                                <span className="register-step-circle completed">
+                                    <Check size={14} />
+                                </span>
+                                <span>Hesab növü</span>
+                            </div>
+
+                            <div className="register-step-item">
+                                <span className="register-step-circle active">2</span>
+                                <span>Şəxsi məlumatlar</span>
+                            </div>
+
+                            <div className="register-step-item">
+                                <span className="register-step-circle pending">3</span>
+                                <span>Telefon təsdiqi</span>
+                            </div>
+
                         </div>
 
                     </section>

@@ -76,3 +76,9 @@
     height: auto;
     object-fit: contain;
 }
+
+
+.logo {
+    cursor: pointer;
+    text-decoration: none;
+}

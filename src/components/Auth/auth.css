@@ -949,3 +949,58 @@
     flex-direction: column;
     gap: 8px;
 }
+
+
+
+
+
+.register-step-box {
+    background: #30334d;
+    border-radius: 18px;
+    padding: 17px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.register-step-box .steps-title {
+    color: #b8bbcf;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.register-step-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.register-step-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.register-step-circle.completed {
+    background: #16a765;
+    color: white;
+}
+
+.register-step-circle.active {
+    background: #ed174c;
+    color: white;
+}
+
+.register-step-circle.pending {
+    border: 1px solid #9295a9;
+    color: #c0c2d0;
+}

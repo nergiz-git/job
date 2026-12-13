@@ -1,12 +1,13 @@
 
 import "./vacancies.css";
+import Link from "next/link";
 import {
     Search,
     MapPin,
     Bookmark,
     ChevronDown,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
 } from "lucide-react";
 
 const vacancies = [
@@ -94,7 +95,7 @@ export default function Vacancies() {
 
 
             <section className="vacancies-content">
-           
+
                 <aside className="vacancy-filters">
 
                     <div className="filter-header">
@@ -187,10 +188,21 @@ export default function Vacancies() {
                         {vacancies.map((vacancy, index) => (
                             <div className="vacancy-card" key={index}>
 
+                                {/* Yalnız Satış məsləhətçisi üçün keçid */}
+                                {vacancy.title === "Satış məsləhətçisi" && (
+                                    <Link
+                                        href="/satis-meslehetcisi"
+                                        className="vacancy-card-overlay"
+                                        aria-label="Satış məsləhətçisi vakansiyasına bax"
+                                    />
+                                )}
+
+                                {/* Şirkət hərfi */}
                                 <div className="company-letter">
                                     {vacancy.letter}
                                 </div>
 
+                                {/* Vakansiya məlumatları */}
                                 <div className="vacancy-info">
 
                                     <div className="vacancy-title">
@@ -213,11 +225,13 @@ export default function Vacancies() {
 
                                 </div>
 
+                                {/* Əməkhaqqı */}
                                 <div className="vacancy-salary">
                                     <h3>{vacancy.salary}</h3>
                                     <small>{vacancy.time}</small>
                                 </div>
 
+                                {/* Yadda saxla */}
                                 <button className="bookmark-button">
                                     <Bookmark size={17} />
                                 </button>
@@ -248,8 +262,8 @@ export default function Vacancies() {
 
                 </div>
 
-           
-           
+
+
             </section>
         </div>
     );

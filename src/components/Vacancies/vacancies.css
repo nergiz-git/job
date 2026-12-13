@@ -332,3 +332,23 @@
     background: #E8174F;
     color: #ffffff;
 }
+
+
+
+
+.vacancy-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.vacancy-card-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 20px;
+}
+
+.bookmark-button {
+    position: relative;
+    z-index: 2;
+}

@@ -1,0 +1,531 @@
+
+/* =================================
+   GENERAL
+================================= */
+
+.vacancy-details-page {
+    width: 100%;
+    background: #f4f5fa;
+    color: #171923;
+    font-family: inherit;
+}
+
+.detail-container {
+    width: 100%;
+    max-width: 1270px;
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+/* =================================
+   VACANCY HERO
+================================= */
+
+.detail-hero {
+    background: #ffffff;
+    padding: 27px 0 30px;
+}
+
+.detail-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #85858e;
+}
+
+.detail-breadcrumb a {
+    color: #85858e;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.detail-breadcrumb a:hover {
+    color: #e81757;
+}
+
+.detail-heading {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.detail-logo {
+    width: 78px;
+    height: 78px;
+    min-width: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fce8ef;
+    color: #e81757;
+    border-radius: 19px;
+    font-size: 34px;
+    font-weight: 800;
+}
+
+.detail-heading-info h1 {
+    margin: 0 0 12px;
+    font-size: 36px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.detail-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+.detail-meta span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #777982;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* =================================
+   MAIN CONTENT
+================================= */
+
+.detail-main {
+    background: #f4f5fa;
+    padding: 30px 0 60px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr);
+    align-items: start;
+    gap: 28px;
+}
+
+.detail-left {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.detail-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+/* =================================
+   LEFT CARDS
+================================= */
+
+.detail-card {
+    width: 100%;
+    padding: 27px 30px;
+    background: #ffffff;
+    border-radius: 23px;
+    box-sizing: border-box;
+}
+
+.detail-card h2 {
+    margin: 0 0 17px;
+    color: #171923;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.detail-description {
+    margin: 0;
+    color: #777982;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* =================================
+   RESPONSIBILITIES AND REQUIREMENTS
+================================= */
+
+.detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.detail-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #343640;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.detail-list li svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #e81757;
+}
+
+.detail-list.requirements {
+    gap: 13px;
+}
+
+/* =================================
+   SKILLS
+================================= */
+
+.detail-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.detail-skills span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    background: #fdf1f5;
+    color: #d91850;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =================================
+   BENEFITS
+================================= */
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.benefit-item {
+    min-height: 125px;
+    padding: 17px;
+    background: #f4f5fa;
+    border-radius: 15px;
+    box-sizing: border-box;
+}
+
+.benefit-icon {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    color: #e81757;
+}
+
+.benefit-item h3 {
+    margin: 0 0 8px;
+    color: #171923;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.benefit-item p {
+    margin: 0;
+    color: #85858e;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =================================
+   SALARY CARD
+================================= */
+
+.salary-detail-card {
+    padding: 27px 28px;
+    background: #ffffff;
+    border: 2px solid #e81757;
+    border-radius: 25px;
+    box-sizing: border-box;
+}
+
+.salary-caption {
+    display: block;
+    margin-bottom: 8px;
+    color: #85858e;
+    font-size: 13px;
+}
+
+.salary-detail-card h2 {
+    margin: 0 0 22px;
+    color: #e81757;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.salary-detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    margin-bottom: 23px;
+}
+
+.salary-detail-info div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.salary-detail-info span {
+    color: #85858e;
+    font-size: 13px;
+}
+
+.salary-detail-info strong {
+    color: #171923;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* =================================
+   APPLY BUTTON
+================================= */
+
+.detail-apply-btn {
+    width: 100%;
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #e81757;
+    border-radius: 35px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    transition: 0.25s;
+    box-sizing: border-box;
+}
+
+.detail-apply-btn:hover {
+    background: #c90e47;
+    transform: translateY(-2px);
+}
+
+/* =================================
+   SAVE BUTTON
+================================= */
+
+.detail-save-btn {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 30px;
+    background: #f1f1f2;
+    color: #171923;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.detail-save-btn:hover,
+.detail-save-btn.saved {
+    background: #fce8ef;
+    color: #e81757;
+}
+
+.salary-note {
+    margin: 18px 0 0;
+    color: #999aa2;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =================================
+   COMPANY CARD
+================================= */
+
+.detail-company-card {
+    padding: 24px;
+    background: #ffffff;
+    border-radius: 23px;
+}
+
+.detail-company-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.detail-company-logo {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fce8ef;
+    border-radius: 14px;
+    color: #e81757;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.detail-company-header h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.detail-company-header span {
+    color: #85858e;
+    font-size: 12px;
+}
+
+.detail-company-card > p {
+    margin: 17px 0;
+    color: #777982;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.detail-company-card > a {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: #e81757;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.detail-company-card > a:hover {
+    color: #bd1045;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 900px) {
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-right {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .detail-container {
+        padding: 0 15px;
+    }
+
+    .detail-hero {
+        padding: 20px 0;
+    }
+
+    .detail-breadcrumb {
+        font-size: 11px;
+        gap: 6px;
+    }
+
+    .detail-heading {
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    .detail-logo {
+        width: 55px;
+        height: 55px;
+        min-width: 55px;
+        border-radius: 14px;
+        font-size: 25px;
+    }
+
+    .detail-heading-info h1 {
+        font-size: 23px;
+    }
+
+    .detail-meta {
+        gap: 10px;
+    }
+
+    .detail-meta span {
+        font-size: 11px;
+    }
+
+    .detail-main {
+        padding: 20px 0 35px;
+    }
+
+    .detail-grid {
+        gap: 18px;
+    }
+
+    .detail-left {
+        gap: 15px;
+    }
+
+    .detail-card {
+        padding: 21px 18px;
+        border-radius: 18px;
+    }
+
+    .detail-card h2 {
+        font-size: 18px;
+    }
+
+    .detail-description {
+        font-size: 13px;
+    }
+
+    .detail-list li {
+        font-size: 13px;
+    }
+
+    .detail-right {
+        display: flex;
+    }
+
+    .salary-detail-card {
+        padding: 23px 20px;
+    }
+
+    .salary-detail-card h2 {
+        font-size: 28px;
+    }
+
+    .detail-company-card {
+        padding: 20px;
+    }
+
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .benefit-item {
+        min-height: auto;
+    }
+
+}

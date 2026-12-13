@@ -1069,3 +1069,356 @@
     border: 1px solid #ddd;
   }
 }
+
+
+
+
+
+/* ===== Experience form ===== */
+.experience-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 8px 0 24px;
+  padding: 22px;
+  background: #fff;
+  border: 1.5px solid #e91e63;
+  border-radius: 20px;
+}
+
+.experience-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.experience-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.experience-form label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.experience-form input[type="text"],
+.experience-form input[type="date"],
+.experience-form input[type="number"],
+.experience-form select,
+.experience-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 14px;
+  height: 46px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #111827;
+  background: #f8f7fc;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.experience-form textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.experience-form input::placeholder,
+.experience-form textarea::placeholder {
+  color: #9ca3af;
+}
+
+.experience-form input:focus,
+.experience-form select:focus,
+.experience-form textarea:focus {
+  background: #fff;
+  border-color: #e91e63;
+  box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.12);
+}
+.experience-form select {
+  appearance: auto;
+  cursor: pointer;
+}
+.experience-form input:disabled {
+  background: #eef0f3;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.experience-form input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+/* Checkbox */
+.experience-form .checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+}
+
+.experience-form .checkbox-field input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #e91e63;
+  cursor: pointer;
+}
+
+/* Counter + error */
+.experience-form small {
+  align-self: flex-end;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.experience-form .form-error {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border-radius: 10px;
+}
+
+/* Buttons */
+.experience-form .form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.experience-form .save-button,
+.experience-form .cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.experience-form .save-button {
+  color: #fff;
+  background: #e91e63;
+}
+
+.experience-form .cancel-button {
+  color: #374151;
+  background: #f1f2f4;
+}
+
+.experience-form .save-button:hover,
+.experience-form .cancel-button:hover {
+  opacity: 0.9;
+}
+
+.experience-form .save-button:active,
+.experience-form .cancel-button:active {
+  transform: scale(0.98);
+}
+
+.experience-form .save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .experience-form {
+    padding: 16px;
+  }
+
+  .experience-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .experience-form .form-actions button {
+    flex: 1;
+  }
+}
+
+
+
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.task-list li svg {
+  color: #16a34a;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+
+
+.experience-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+
+
+
+
+.skills-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skill-tag.removable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skill-tag.removable button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(217, 28, 83, 0.15);
+  color: #d91c53;
+  cursor: pointer;
+}
+
+.skill-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 14px;
+  background: #f8f7fc;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  outline: none;
+}
+
+.skill-input:focus {
+  background: #fff;
+  border-color: #e91e63;
+  box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.12);
+}
+
+.skill-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.suggestions-label {
+  font-size: 12px;
+  color: #858a96;
+}
+
+.skill-suggest-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border: 1px dashed #e91e63;
+  border-radius: 30px;
+  background: #fff;
+  color: #d91c53;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.skill-suggest-chip:hover {
+  background: #fce8ef;
+}
+
+.skills-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #858a96;
+}
+
+
+
+
+.language-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.language-edit-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.language-edit-row strong {
+  font-size: 13px;
+}
+
+.language-edit select,
+.language-add-select {
+  height: 42px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  background: #f8f7fc;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.language-edit-row button {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #fce8ef;
+  color: #d91c53;
+  cursor: pointer;
+}

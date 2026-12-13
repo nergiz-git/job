@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { apiRequest } from "@/lib/api";
 import {
     Mail, Phone, Lock, Eye, EyeOff, User, Briefcase,
     GraduationCap, Wrench, Check, ArrowRight, Globe,
@@ -16,7 +17,8 @@ import "./auth.css";
 export default function Auth({ initialPage = "login" }) {
 
     const [page, setPage] = useState(initialPage);
-    const [method, setMethod] = useState("email");
+    // const [method, setMethod] = useState("email");
+    const [method, setMethod] = useState("phone");
     const [accountType, setAccountType] = useState("Namizəd");
 
     const [showPassword, setShowPassword] = useState(false);
@@ -31,6 +33,7 @@ export default function Auth({ initialPage = "login" }) {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [phone, setPhone] = useState("");
+    const [finCode, setFinCode] = useState("");
     const [city, setCity] = useState("Bakı");
     const [registerEmail, setRegisterEmail] = useState("");
     const [registerPassword, setRegisterPassword] = useState("");
@@ -41,6 +44,54 @@ export default function Auth({ initialPage = "login" }) {
 
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
     const [seconds, setSeconds] = useState(42);
+    // useEffect(() => {
+    //     if (page !== "otp" || seconds <= 0) return;
+
+    //     const timer = setTimeout(() => {
+    //         setSeconds((prev) => prev - 1);
+    //     }, 1000);
+
+    //     return () => clearTimeout(timer);
+    // }, [page, seconds]);
+
+    // Şifrə bərpası
+    useEffect(() => {
+        if (!["otp", "forgot-otp"].includes(page) || seconds <= 0) return;
+
+        const timer = setTimeout(() => {
+            setSeconds((prev) => prev - 1);
+        }, 1000);
+
+        return () => clearTimeout(timer);
+    }, [page, seconds]);
+    const [forgotPhone, setForgotPhone] = useState("");
+    const [forgotChallengeId, setForgotChallengeId] = useState("");
+    const [forgotProofToken, setForgotProofToken] = useState("");
+
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmNewPassword, setConfirmNewPassword] = useState("");
+
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+
+    const formatPhone = (value) => {
+        const cleanPhone = value.replace(/\D/g, "");
+
+        if (cleanPhone.startsWith("994")) {
+            return `+${cleanPhone}`;
+        }
+
+        if (cleanPhone.startsWith("0")) {
+            return `+994${cleanPhone.substring(1)}`;
+        }
+
+        return `+994${cleanPhone}`;
+    };
+
+    const [challengeId, setChallengeId] = useState("");
+    const [proofToken, setProofToken] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+    const [apiError, setApiError] = useState("");
 
     const isFirstNameValid = firstName.trim().length >= 2;
     const isLastNameValid = lastName.trim().length >= 2;
@@ -78,24 +129,286 @@ export default function Auth({ initialPage = "login" }) {
         }
     ];
 
-    const login = (e) => {
+    // const login = (e) => {
+    //     e.preventDefault();
+    //     setLoginError(true);
+    // };
+
+    const login = async (e) => {
         e.preventDefault();
-        setLoginError(true);
+
+        setLoginError(false);
+        setApiError("");
+
+        // Bu API hazırda yalnız telefonla girişi dəstəkləyir
+        // if (method !== "phone") {
+        //     setApiError("Bu API ilə giriş üçün telefon nömrəsi istifadə edin.");
+        //     return;
+        // }
+        if (method !== "phone") {
+            setLoginError(true);
+            setApiError("Bu API ilə giriş üçün telefon nömrəsi istifadə edin.");
+            return;
+        }
+
+        if (!email.trim() || !password.trim()) {
+            setApiError("Telefon nömrəsi və şifrə daxil edilməlidir.");
+            return;
+        }
+
+        setIsLoading(true);
+
+        try {
+            // Telefon nömrəsini +994 formatına salırıq
+            const cleanPhone = email.replace(/\D/g, "");
+
+            const formattedPhone = cleanPhone.startsWith("994")
+                ? `+${cleanPhone}`
+                : cleanPhone.startsWith("0")
+                    ? `+994${cleanPhone.substring(1)}`
+                    : `+994${cleanPhone}`;
+
+            // Cihaz üçün unikal ID yaradırıq
+            let deviceId = localStorage.getItem("deviceId");
+
+            if (!deviceId) {
+                deviceId = crypto.randomUUID();
+                localStorage.setItem("deviceId", deviceId);
+            }
+
+            const result = await apiRequest(
+                "/api/v1/web/Auth/candidate/login",
+
+                {
+                    phone: formattedPhone,
+                    password: password,
+                    device: {
+                        deviceId: deviceId,
+                        platform: 3,
+                        deviceName: "Web Browser",
+                        osVersion: navigator.platform || "Unknown",
+                        appVersion: "1.0.0",
+                        pushToken: ""
+                    }
+                }
+
+            );
+            console.log("Token expiry:", {
+                accessTokenExpiresAtUtc: result?.data?.accessTokenExpiresAtUtc,
+                refreshTokenExpiresAtUtc: result?.data?.refreshTokenExpiresAtUtc,
+            });
+            console.log("LOGIN RESPONSE:", result);
+
+            // Backend-dən gələn tokenləri götürürük
+            const accessToken = result?.data?.accessToken;
+            const refreshToken = result?.data?.refreshToken;
+            const user = result?.data?.user;
+
+            if (!accessToken) {
+                throw new Error("Giriş tokeni əldə edilmədi.");
+            }
+
+            // Tokenləri  və istifadəçi məlumatlarını yadda saxlayırıq
+            localStorage.setItem("accessToken", accessToken);
+
+            if (refreshToken) {
+                localStorage.setItem("refreshToken", refreshToken);
+            }
+
+            if (user) {
+                localStorage.setItem("user", JSON.stringify(user));
+            }
+
+            alert("Giriş uğurla tamamlandı!");
+
+            // Əsas səhifəyə keçid
+            window.location.href = "/";
+
+        } catch (error) {
+            console.error("Login error:", error);
+
+            setLoginError(true);
+            setApiError(
+                error.message || "Telefon nömrəsi və ya şifrə yanlışdır."
+            );
+
+        } finally {
+            setIsLoading(false);
+        }
     };
 
-    const register = (e) => {
+
+    const register = async (e) => {
         e.preventDefault();
 
-        if (!firstName || !lastName || !phone || !registerEmail ||
-            !registerPassword || !confirmPassword ||
-            registerPassword !== confirmPassword ||
-            !acceptedTerms || !acceptedPrivacy) {
+        if (
+            !firstName.trim() ||
+            !lastName.trim() ||
+            !phone.trim() ||
+            !finCode.trim() ||
+            !registerEmail.trim() ||
+            !acceptedTerms ||
+            !acceptedPrivacy
+        ) {
+            setEmailError(true);
+            return;
+        }
+
+        if (!isEmailValid || finCode.trim().length !== 7) {
             setEmailError(true);
             return;
         }
 
         setEmailError(false);
-        setPage("otp");
+        setApiError("");
+        setIsLoading(true);
+
+        try {
+            const cleanPhone = phone.replace(/\D/g, "");
+
+            const formattedPhone = cleanPhone.startsWith("994")
+                ? `+${cleanPhone}`
+                : cleanPhone.startsWith("0")
+                    ? `+994${cleanPhone.substring(1)}`
+                    : `+994${cleanPhone}`;
+
+            const result = await apiRequest(
+                "/api/v1/web/Auth/candidate/register/start",
+                {
+                    firstName: firstName.trim(),
+                    lastName: lastName.trim(),
+                    phone: formattedPhone,
+                    finCode: finCode.trim().toUpperCase(),
+                    acceptTerms: true,
+                    preferredLanguage: "az"
+                }
+            );
+
+            if (!result?.data?.challengeId) {
+                throw new Error("Backend challengeId qaytarmadı.");
+            }
+
+            setChallengeId(result.data.challengeId);
+            setSeconds(result.data.resendAfterSeconds || 42);
+            setOtp(["", "", "", "", "", ""]);
+            setPage("otp");
+
+        } catch (error) {
+            console.error("Registration error:", error);
+            setApiError(error.message || "Qeydiyyat zamanı xəta baş verdi.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    const forgotPassword = async (e) => {
+        e.preventDefault();
+
+        setApiError("");
+        setIsLoading(true);
+
+        try {
+            const result = await apiRequest(
+                "/api/v1/web/Auth/candidate/password/forgot",
+                {
+                    phone: formatPhone(forgotPhone)
+                }
+            );
+
+            if (!result?.data?.challengeId) {
+                throw new Error("Backend challengeId qaytarmadı.");
+            }
+
+            setForgotChallengeId(result.data.challengeId);
+            setOtp(["", "", "", "", "", ""]);
+            setSeconds(result.data.resendAfterSeconds || 42);
+
+            setPage("forgot-otp");
+
+        } catch (error) {
+            console.error("Forgot password error:", error);
+            setApiError(error.message || "SMS göndərilmədi.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    const resendOtp = async () => {
+        if (seconds > 0 || isLoading) return;
+
+        setApiError("");
+        setIsLoading(true);
+
+        const isForgot = page === "forgot-otp";
+
+        try {
+            const endpoint = isForgot
+                ? "/api/v1/web/Auth/candidate/password/forgot/resend-otp"
+                : "/api/v1/web/Auth/candidate/register/resend-otp";
+
+            const currentChallengeId = isForgot
+                ? forgotChallengeId
+                : challengeId;
+
+            if (!currentChallengeId) {
+                throw new Error("Təsdiq sorğusu tapılmadı.");
+            }
+            console.log("Resend endpoint:", endpoint);
+            console.log("Challenge ID:", currentChallengeId);
+
+            const result = await apiRequest(endpoint, {
+                challengeId: currentChallengeId
+            });
+            console.log("Resend response:", result);
+
+            setOtp(["", "", "", "", "", ""]);
+
+            if (isForgot) {
+                setForgotChallengeId(result?.data?.challengeId);
+            } else {
+                setChallengeId(result?.data?.challengeId);
+            }
+
+
+            setSeconds(result?.data?.resendAfterSeconds || 42);
+        } catch (error) {
+            console.error("Resend OTP error:", error);
+            setApiError(error.message || "Yeni kod göndərilmədi.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    const verifyForgotOtp = async () => {
+        const code = otp.join("");
+
+        if (code.length !== 6) {
+            setApiError("6 rəqəmli təsdiq kodunu daxil edin.");
+            return;
+        }
+
+        setApiError("");
+        setIsLoading(true);
+
+        try {
+            const result = await apiRequest(
+                "/api/v1/web/Auth/candidate/password/forgot/verify-otp",
+                {
+                    challengeId: forgotChallengeId,
+                    code: code
+                }
+            );
+
+            if (!result?.data?.proofToken) {
+                throw new Error("Backend proofToken qaytarmadı.");
+            }
+
+            setForgotProofToken(result.data.proofToken);
+            setPage("reset-password");
+
+        } catch (error) {
+            console.error("Forgot OTP error:", error);
+            setApiError(error.message || "Təsdiq kodu yanlışdır.");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const handleOtp = (value, index) => {
@@ -108,6 +421,109 @@ export default function Auth({ initialPage = "login" }) {
         if (value && index < 5) {
             document.getElementById(`otp-${index + 1}`)?.focus();
         }
+
+    };
+    const resetPassword = async (e) => {
+        e.preventDefault();
+
+        if (newPassword.length < 8) {
+            setApiError("Şifrə minimum 8 simvol olmalıdır.");
+            return;
+        }
+
+        if (newPassword !== confirmNewPassword) {
+            setApiError("Şifrələr eyni deyil.");
+            return;
+        }
+
+        setApiError("");
+        setIsLoading(true);
+
+        try {
+            await apiRequest(
+                "/api/v1/web/Auth/candidate/password/reset",
+                {
+                    challengeId: forgotChallengeId,
+                    proofToken: forgotProofToken,
+                    newPassword: newPassword,
+                    confirmPassword: confirmNewPassword
+                }
+            );
+
+            alert("Şifrəniz uğurla yeniləndi!");
+
+            setPassword("");
+            setEmail(forgotPhone);
+            setMethod("phone");
+
+            setForgotPhone("");
+            setForgotChallengeId("");
+            setForgotProofToken("");
+            setNewPassword("");
+            setConfirmNewPassword("");
+
+            setPage("login");
+
+        } catch (error) {
+            console.error("Password reset error:", error);
+            setApiError(error.message || "Şifrə yenilənmədi.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    const verifyOtp = async () => {
+        const code = otp.join("");
+
+        if (!proofToken && code.length !== 6) {
+            setApiError("6 rəqəmli təsdiq kodunu daxil edin.");
+            return;
+        }
+
+        setApiError("");
+        setIsLoading(true);
+
+        try {
+            // 1. OTP kodunu təsdiqləyirik
+            let token = proofToken;
+
+            if (!token) {
+                const result = await apiRequest(
+                    "/api/v1/web/Auth/candidate/register/verify-otp",
+                    {
+                        challengeId: challengeId,
+                        code: code
+                    }
+                );
+
+                if (!result?.data?.proofToken) {
+                    throw new Error("Backend proofToken qaytarmadı.");
+                }
+
+                token = result.data.proofToken;
+                setProofToken(token);
+            }
+
+            // 2. Hesabın yaradılmasını tamamlayırıq
+            const completeResult = await apiRequest(
+                "/api/v1/web/Auth/candidate/register/complete",
+                {
+                    challengeId: challengeId,
+                    proofToken: token,
+                    password: registerPassword,
+                    confirmPassword: confirmPassword
+                }
+            );
+
+            console.log("Qeydiyyat tamamlandı:", completeResult);
+
+            alert("Qeydiyyat uğurla tamamlandı!");
+
+        } catch (error) {
+            console.error("Registration completion error:", error);
+            setApiError(error.message || "Qeydiyyat tamamlanmadı.");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const passwordStrength = () => {
@@ -115,6 +531,7 @@ export default function Auth({ initialPage = "login" }) {
 
         if (registerPassword.length >= 8) score++;
         if (/[A-Z]/.test(registerPassword)) score++;
+        if (/[a-z]/.test(registerPassword)) score++;
         if (/[0-9]/.test(registerPassword)) score++;
         if (/[^A-Za-z0-9]/.test(registerPassword)) score++;
 
@@ -126,7 +543,6 @@ export default function Auth({ initialPage = "login" }) {
     return (
         <main className="auth-page">
 
-            {/* LOGIN PAGE */}
             {page === "login" && (
 
                 <div className="login-layout">
@@ -197,7 +613,7 @@ export default function Auth({ initialPage = "login" }) {
                                     Telefon
                                 </button>
                             </div>
-
+                            {/* 
                             {loginError && (
                                 <div className="login-alert">
                                     <AlertCircle size={18} />
@@ -207,6 +623,15 @@ export default function Auth({ initialPage = "login" }) {
                                             E-poçt və ya şifrə yanlışdır.
                                             2 cəhdiniz qalıb.
                                         </span>
+                                    </div>
+                                </div>
+                            )} */}
+                            {loginError && (
+                                <div className="login-alert">
+                                    <AlertCircle size={18} />
+                                    <div>
+                                        <strong>Giriş alınmadı</strong>
+                                        <span>{apiError}</span>
                                     </div>
                                 </div>
                             )}
@@ -274,13 +699,28 @@ export default function Auth({ initialPage = "login" }) {
                                         Məni xatırla
                                     </label>
 
-                                    <button type="button" className="text-link">
+                                    <button
+                                        type="button"
+                                        className="text-link"
+                                        onClick={() => {
+                                            setApiError("");
+                                            setForgotPhone("");
+                                            setPage("forgot");
+                                        }}
+                                    >
                                         Şifrəni unutdunuz?
                                     </button>
                                 </div>
 
-                                <button className="auth-submit" type="submit">
+                                {/* <button className="auth-submit" type="submit">
                                     Daxil ol
+                                </button> */}
+                                <button
+                                    className="auth-submit"
+                                    type="submit"
+                                    disabled={isLoading}
+                                >
+                                    {isLoading ? "Giriş edilir..." : "Daxil ol"}
                                 </button>
 
                             </form>
@@ -292,6 +732,7 @@ export default function Auth({ initialPage = "login" }) {
                             <div className="social-buttons">
                                 <button type="button">
                                     <Globe size={16} />
+
                                     Google ilə davam et
                                 </button>
 
@@ -301,13 +742,14 @@ export default function Auth({ initialPage = "login" }) {
                                 </button>
                             </div>
 
+
                             <p className="auth-bottom-text">
                                 Hesabınız yoxdur?
-                                <button onClick={() => {
-                                    setPage("account");
-                                    setLoginError(false);
-                                }}>
-                                    Qeydiyyatdan keçin
+                                <button
+                                    type="button"
+                                    onClick={() => setPage("account")}
+                                >
+                                    Qeydiyyatdan keç
                                 </button>
                             </p>
 
@@ -319,7 +761,7 @@ export default function Auth({ initialPage = "login" }) {
             )}
 
 
-            {/* ACCOUNT TYPE PAGE */}
+
             {page === "account" && (
 
                 <section className="account-page">
@@ -400,7 +842,6 @@ export default function Auth({ initialPage = "login" }) {
             )}
 
 
-            {/* REGISTER PAGE */}
             {page === "register" && (
 
                 <div className="register-layout">
@@ -473,12 +914,6 @@ export default function Auth({ initialPage = "login" }) {
 
                         </div>
 
-                        {/* <div className="register-step-box">
-                            <strong>Addım 2 / 2</strong>
-                            <p><Check size={15} /> Hesab növü</p>
-                            <p className="current-step">2. Şəxsi məlumatlar</p>
-                            <p>3. Telefon təsdiqi</p>
-                        </div> */}
 
 
                         <div className="register-step-box">
@@ -521,54 +956,6 @@ export default function Auth({ initialPage = "login" }) {
                             </p>
 
                             <form onSubmit={register}>
-
-                                {/* <div className="form-two-columns">
-
-                                    <div className="register-field">
-                                        <label>Ad</label>
-                                        <input
-                                            placeholder=""
-                                            value={firstName}
-                                            onChange={(e) => setFirstName(e.target.value)}
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className="register-field">
-                                        <label>Soyad</label>
-                                        <input
-                                            placeholder=""
-                                            value={lastName}
-                                            onChange={(e) => setLastName(e.target.value)}
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className="register-field">
-                                        <label>Mobil nömrə</label>
-                                        <input
-                                            placeholder="+994 |"
-                                            value={phone}
-                                            onChange={(e) => setPhone(e.target.value)}
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className="register-field">
-                                        <label>Şəhər</label>
-                                        <select
-                                            value={city}
-                                            onChange={(e) => setCity(e.target.value)}
-                                        >
-                                            <option>Bakı</option>
-                                            <option>Gəncə</option>
-                                            <option>Sumqayıt</option>
-                                            <option>Lənkəran</option>
-                                            <option>Şəki</option>
-                                        </select>
-                                    </div>
-
-                                </div> */}
 
 
                                 <div className="form-two-columns">
@@ -633,21 +1020,6 @@ export default function Auth({ initialPage = "login" }) {
                                     </div>
 
                                 </div>
-                                {/* <div className="register-field">
-                                    <label>E-poçt</label>
-                                    <input
-                                        type="email"
-                                        placeholder=""
-                                        value={registerEmail}
-                                        onChange={(e) => setRegisterEmail(e.target.value)}
-                                        required
-                                    />
-                                    {emailError && !registerEmail && (
-                                        <span className="field-error">
-                                            Düzgün e-poçt ünvanı daxil edin.
-                                        </span>
-                                    )}
-                                </div> */}
 
                                 <div className="register-field">
                                     <label>E-poçt</label>
@@ -674,6 +1046,27 @@ export default function Auth({ initialPage = "login" }) {
                                         </span>
                                     )}
                                 </div>
+
+
+                                <div className="register-field">
+                                    <label>FIN kod</label>
+
+                                    <div className="register-input">
+                                        <User size={18} />
+
+                                        <input
+                                            type="text"
+                                            placeholder="FIN kodunuzu daxil edin"
+                                            value={finCode}
+                                            onChange={(e) =>
+                                                setFinCode(e.target.value.toUpperCase())
+                                            }
+                                            maxLength={7}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
                                 <div className="register-field">
                                     <label>Şifrə</label>
 
@@ -726,6 +1119,9 @@ export default function Auth({ initialPage = "login" }) {
                                         </span>
                                         <span className={/[^A-Za-z0-9]/.test(registerPassword) ? "valid" : ""}>
                                             <Check size={13} /> Xüsusi simvol (!@#$)
+                                        </span>
+                                        <span className={/[a-z]/.test(registerPassword) ? "valid" : ""}>
+                                            <Check size={13} /> Ən azı bir kiçik hərf
                                         </span>
                                     </div>
 
@@ -782,9 +1178,18 @@ export default function Auth({ initialPage = "login" }) {
                                     </label>
 
                                 </div>
-
-                                <button type="submit" className="auth-submit">
-                                    Qeydiyyatdan keç
+                                {apiError && (
+                                    <div className="field-error">
+                                        <AlertCircle size={14} />
+                                        {apiError}
+                                    </div>
+                                )}
+                                <button
+                                    type="submit"
+                                    className="auth-submit"
+                                    disabled={isLoading}
+                                >
+                                    {isLoading ? "Göndərilir..." : "Qeydiyyatdan keç"}
                                 </button>
 
                             </form>
@@ -812,7 +1217,7 @@ export default function Auth({ initialPage = "login" }) {
             )}
 
 
-            {/* OTP PAGE */}
+
             {page === "otp" && (
 
                 <section className="otp-page">
@@ -868,26 +1273,37 @@ export default function Auth({ initialPage = "login" }) {
                                 <strong>00:{String(seconds).padStart(2, "0")}</strong>
                             </div>
 
+                            {apiError && (
+                                <div className="field-error">
+                                    <AlertCircle size={14} />
+                                    {apiError}
+                                </div>
+                            )}
+
                             <button
+                                type="button"
                                 className="auth-submit"
-                                onClick={() => {
-                                    if (otp.every((digit) => digit !== "")) {
-                                        alert("Qeydiyyat tamamlandı!");
-                                    } else {
-                                        alert("6 rəqəmli kodu daxil edin.");
-                                    }
-                                }}
+                                onClick={verifyOtp}
+                                disabled={isLoading}
                             >
-                                Təsdiqlə
+                                {isLoading ? "Yoxlanılır..." : "Təsdiqlə"}
                             </button>
+
+
 
                             <p className="otp-resend">
                                 Kod gəlmədi?
-                                <button onClick={() => {
-                                    setOtp(["", "", "", "", "", ""]);
-                                    setSeconds(42);
-                                }}>
-                                    Kodu yenidən göndər
+                                <button
+                                    type="button"
+                                    onClick={resendOtp}
+                                    disabled={seconds > 0 || isLoading}
+                                >
+                                    {seconds > 0
+                                        ? `${seconds} saniyə sonra yenidən göndər`
+                                        : isLoading
+                                            ? "Göndərilir..."
+                                            : "Kodu yenidən göndər"
+                                    }
                                 </button>
                             </p>
 
@@ -909,6 +1325,252 @@ export default function Auth({ initialPage = "login" }) {
                 </section>
             )}
 
+
+            {page === "forgot" && (
+                <section className="otp-page">
+                    <div className="otp-content">
+                        <div className="otp-card">
+
+                            <div className="otp-icon">
+                                <Phone size={27} />
+                            </div>
+
+                            <h2>Şifrənizi unutmusunuz?</h2>
+
+                            <p>
+                                Hesabınıza bağlı telefon nömrəsini daxil edin.
+                                Sizə təsdiq kodu göndərəcəyik.
+                            </p>
+
+                            <form onSubmit={forgotPassword}>
+
+                                {/* <label>Mobil nömrə</label> */}
+
+                                <div className="auth-input">
+                                    <Phone size={16} />
+
+                                    <input
+                                        type="tel"
+                                        placeholder="+994 50 123 45 67"
+                                        value={forgotPhone}
+                                        onChange={(e) => setForgotPhone(e.target.value)}
+                                        required
+                                    />
+                                </div>
+
+                                {apiError && (
+                                    <div className="field-error">{apiError}</div>
+                                )}
+
+                                <button
+                                    type="submit"
+                                    className="auth-submit"
+                                    disabled={isLoading}
+                                >
+                                    {isLoading ? "Göndərilir..." : "Kod göndər"}
+                                </button>
+
+                            </form>
+
+                            <button
+                                className="change-number"
+                                onClick={() => {
+                                    setApiError("");
+                                    setPage("login");
+                                }}
+                            >
+                                ← Girişə qayıt
+                            </button>
+
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {page === "forgot-otp" && (
+                <section className="otp-page">
+                    <div className="otp-content">
+                        <div className="otp-card">
+
+                            <div className="otp-icon">
+                                <Smartphone size={27} />
+                            </div>
+
+                            <h2>Təsdiq kodunu daxil edin</h2>
+
+                            <p>
+                                {formatPhone(forgotPhone)} nömrəsinə
+                                göndərilən 6 rəqəmli kodu daxil edin.
+                            </p>
+
+                            <div className="otp-inputs">
+                                {otp.map((value, index) => (
+                                    <input
+                                        key={index}
+                                        id={`forgot-otp-${index}`}
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={1}
+                                        value={value}
+                                        onChange={(e) => {
+                                            if (!/^[0-9]?$/.test(e.target.value)) return;
+
+                                            const updated = [...otp];
+                                            updated[index] = e.target.value;
+                                            setOtp(updated);
+
+                                            if (e.target.value && index < 5) {
+                                                document.getElementById(
+                                                    `forgot-otp-${index + 1}`
+                                                )?.focus();
+                                            }
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (
+                                                e.key === "Backspace" &&
+                                                !value &&
+                                                index > 0
+                                            ) {
+                                                document.getElementById(
+                                                    `forgot-otp-${index - 1}`
+                                                )?.focus();
+                                            }
+                                        }}
+                                    />
+                                ))}
+                            </div>
+
+                            <div className="otp-timer">
+                                <Clock size={14} />
+                                Kodun müddəti:
+                                <strong>00:{String(seconds).padStart(2, "0")}</strong>
+                            </div>
+
+                            {apiError && (
+                                <div className="field-error">{apiError}</div>
+                            )}
+
+                            <button
+                                className="auth-submit"
+                                onClick={verifyForgotOtp}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? "Yoxlanılır..." : "Təsdiqlə"}
+                            </button>
+
+                            <p className="otp-resend">
+                                Kod gəlmədi?
+                                <button
+                                    type="button"
+                                    onClick={resendOtp}
+                                    disabled={seconds > 0 || isLoading}
+                                >
+                                    {seconds > 0
+                                        ? `${seconds} saniyə sonra yenidən göndər`
+                                        : isLoading
+                                            ? "Göndərilir..."
+                                            : "Kodu yenidən göndər"
+                                    }
+                                </button>
+                            </p>
+                            <button
+                                className="change-number"
+                                onClick={() => setPage("forgot")}
+                            >
+                                ← Nömrəni dəyiş
+                            </button>
+
+                        </div>
+                    </div>
+                </section>
+            )}
+
+
+            {page === "reset-password" && (
+                <section className="otp-page">
+                    <div className="otp-content">
+                        <div className="otp-card">
+
+                            <div className="otp-icon">
+                                <Lock size={27} />
+                            </div>
+
+                            <h2>Yeni şifrə təyin edin</h2>
+
+                            <p>
+                                Hesabınız üçün yeni şifrə yaradın.
+                            </p>
+
+                            <form onSubmit={resetPassword}>
+
+                                {/* <label>Yeni şifrə</label> */}
+
+                                <div className="auth-input">
+                                    <Lock size={16} />
+
+                                    <input
+                                        type={showNewPassword ? "text" : "password"}
+                                        placeholder="Yeni şifrəniz"
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        required
+                                    />
+
+                                    <button
+                                        type="button"
+                                        className="eye-button"
+                                        onClick={() => setShowNewPassword(!showNewPassword)}
+                                    >
+                                        {showNewPassword
+                                            ? <EyeOff size={16} />
+                                            : <Eye size={16} />
+                                        }
+                                    </button>
+                                </div>
+
+                                {/* <label>Yeni şifrəni təkrar daxil edin</label> */}
+
+                                <div className="auth-input">
+                                    <Lock size={16} />
+
+                                    <input
+                                        type={showConfirmNewPassword ? "text" : "password"}
+                                        placeholder="Şifrəni təkrar daxil edin"
+                                        value={confirmNewPassword}
+                                        onChange={(e) => setConfirmNewPassword(e.target.value)}
+                                        required
+                                    />
+
+                                    <button
+                                        type="button"
+                                        className="eye-button"
+                                        onClick={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                                    >
+                                        {showConfirmNewPassword
+                                            ? <EyeOff size={16} />
+                                            : <Eye size={16} />
+                                        }
+                                    </button>
+                                </div>
+
+                                {apiError && (
+                                    <div className="field-error">{apiError}</div>
+                                )}
+
+                                <button
+                                    type="submit"
+                                    className="auth-submit"
+                                    disabled={isLoading}
+                                >
+                                    {isLoading ? "Yenilənir..." : "Şifrəni yenilə"}
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+                </section>
+            )}
         </main>
     );
 }

@@ -2066,7 +2066,7 @@ export default function Auth({ initialPage = "login" }) {
                 }
             );
 
-            alert("Şifrəniz uğurla yeniləndi!");
+            toast.success("Şifrəniz uğurla yeniləndi!");
 
             setPassword("");
             setEmail(forgotPhone);
